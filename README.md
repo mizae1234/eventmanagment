@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Event-based Stock & Sales Management System (Demo)
 
-## Getting Started
+ระบบจัดการสต็อกและยอดขายสำหรับแบรนด์ยีนส์ (Pop-up Events)
 
-First, run the development server:
+## 🚀 Getting Started
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. **Install Dependencies**
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Run Development Server**
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **Open Browser**
+   - http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🎭 Simulation Guide (Demo Flow)
 
-To learn more about Next.js, take a look at the following resources:
+ระบบนี้ใช้ **Role-based** ในการทำงาน คุณสามารถเปลี่ยน Role ได้ที่มุมขวาบนของหน้าจอ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Create Event (Role: Event Coordinator)
+1. เปลี่ยน Role เป็น **Event Coordinator**
+2. ไปที่เมนู **Events** -> กด **Create Event**
+3. กรอกข้อมูล (เลือกห้าง, วันที่) -> Event จะเป็นสถานะ "Draft"
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Request Stock (Role: Event Coordinator)
+1. เข้าไปที่หน้า **Details** ของ Event ที่เพิ่งสร้าง
+2. กด **+ Request Stock**
+3. เลือกสินค้าที่ต้องการ -> กด **Submit Request**
+4. สถานะ Event จะเปลี่ยนเป็น "Pending Approval"
 
-## Deploy on Vercel
+### 3. Approve Event (Role: Owner)
+1. เปลี่ยน Role เป็น **Owner**
+2. เข้าไปที่หน้า **Details** ของ Event นั้น
+3. จะเห็นปุ่ม **Approve Event** -> กดเพื่ออนุมัติ
+4. สถานะเปลี่ยนเป็น "Approved" -> งานถูกส่งไปที่ Warehouse
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Packing (Role: Warehouse)
+1. เปลี่ยน Role เป็น **Warehouse**
+2. ไปที่เมนู **Warehouse**
+3. จะเห็น Event ในรายการ "To Pack" -> กด **Start Packing**
+4. ติ๊กรายการสินค้า -> กด **Confirm Packing Complete**
+5. สถานะเปลี่ยนเป็น "Packed"
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 5. Delivery (Role: Warehouse)
+1. ในหน้า Warehouse Dashboard จะเห็นรายการ "To Deliver"
+2. กด **Create Delivery Note**
+3. กรอกข้อมูลคนขับรถ / Tracking -> กด **Create & Dispatch**
+4. สถานะเปลี่ยนเป็น "In Transit"
+
+### 6. Receive Goods (Role: PC / Staff)
+1. เปลี่ยน Role เป็น **PC (Staff)** (ใช้ Mobile View ได้)
+2. ไปที่เมนู **POS** (หรือหน้าแรก Mobile) -> กด **Confirm Receive** (ถ้ามีปุ่มลัด) หรือเข้าไปหน้า **Receive Stock**
+3. กด **Confirm Receipt**
+4. สถานะ Event เปลี่ยนเป็น "Delivered" (พร้อมขาย)
+
+### 7. POS / Selling (Role: PC)
+1. เข้าเมนู **POS** -> เลือก Event
+2. เลือกสินค้าลงตะกร้า -> กด **Charge**
+3. รายการขายจะถูกบันทึก
+
+### 8. View Reports (Role: Accounting / Owner)
+1. เปลี่ยน Role เป็น **Accounting**
+2. ไปที่เมนู **Accounting** เพื่อดูยอดขายรวมแต่ละ Event
+
+---
+
+## 🛠 Tech Stack
+- **Next.js 15** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **SWR** (Data Fetching)
+
+## 🔄 Switching to PostgREST
+ปัจจุบันระบบใช้ **In-Memory Mock Data** (รีเซ็ตเมื่อ restart server)
+หากต้องการต่อกับ Database จริง:
+1. ตั้งค่า PostgREST ให้ชี้ไปที่ PostgreSQL Database
+2. แก้ไขไฟล์ `src/lib/api-helpers.ts` หรือสร้าง `api-client.ts` เพื่อ fetch จาก PostgREST endpoint แทน
+3. เปลี่ยน Logic ใน `src/app/api/*` ให้เป็นการ Proxy request ไปยัง PostgREST
